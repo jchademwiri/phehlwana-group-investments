@@ -30,3 +30,7 @@ pnpm-debug.log*
 
 # local agent/tool config
 .claude/settings.local.json
+
+# Local Cloudflare secret/env files
+.env.cf*
+.enc.cf*
