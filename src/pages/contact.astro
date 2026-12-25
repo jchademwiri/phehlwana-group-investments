@@ -7,6 +7,8 @@ import PageHeader from '@/components/sections/PageHeader.astro';
 
 // Read ?service= param to pre-fill the dropdown
 const serviceParam = Astro.url.searchParams.get('service') ?? '';
+const turnstileSiteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAG9W4bKJpH2GBNcj';
 
 // Handle form submission
 const result = Astro.getActionResult(actions.contact);
@@ -88,6 +90,9 @@ const faqSchema = {
   title='Contact Us'
   description='Get in touch with Phehlwana Group Investments. Request a free quote, ask a question, or visit us at PKN Office Park, Montana Park, Pretoria. We respond within 1 business day.'
 >
+  <Fragment slot='head'>
+    <script is:inline src='https://challenges.cloudflare.com/turnstile/v0/api.js' async defer></script>
+  </Fragment>
   <script type='application/ld+json' set:html={JSON.stringify(faqSchema)} />
 
   <!-- ── Page header ──────────────────────────────────────────────────────── -->
@@ -133,8 +138,7 @@ const faqSchema = {
                   <line x1='12' y1='16' x2='12.01' y2='16' />
                 </>
               </svg>
-              Something went wrong sending your message. Please try again or
-              call us on 012 655 0284.
+              {result.error.message || 'Something went wrong sending your message. Please try again or call us on 012 655 0284.'}
             </div>
           )
         }
@@ -374,6 +378,14 @@ const faqSchema = {
               )
             }
           </div>
+
+          <!-- Cloudflare Turnstile -->
+          <div
+            class='cf-turnstile'
+            data-sitekey={turnstileSiteKey}
+            data-theme='auto'
+            data-response-field-name='cf_turnstile_response'
+          ></div>
 
           <button
             type='submit'

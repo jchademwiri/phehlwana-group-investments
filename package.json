@@ -27,8 +27,6 @@
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.19",
     "@tailwindcss/vite": "^4.2.4",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
     "@vercel/analytics": "^2.0.1",
     "astro": "^6.3.1",
     "react": "19.2.6",
@@ -42,6 +40,8 @@
   },
   "devDependencies": {
     "@react-email/ui": "6.1.4",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
     "sharp": "^0.35.0",
     "vitest": "^4.1.10"
   }
