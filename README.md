@@ -3,7 +3,7 @@
 > Corporate website for [Phehlwana Group Investments](https://phehlwanagroup.co.za) - a South African construction, engineering, cleaning, plant hire, and security company based in Pretoria.
 
 **Live site:** https://phehlwanagroup.co.za  
-**Repo:** https://github.com/jchademwiri/phehlwana-group.git  
+**Repo:** https://github.com/jchademwiri/phehlwana-group-investments.git  
 **Built by:** [Apex Web Solutions](https://apexwebsolutions.co.za)
 
 ---
@@ -46,8 +46,8 @@ Before you begin, make sure you have the following installed:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/jchademwiri/phehlwana-group.git
-cd phehlwana-group
+git clone https://github.com/jchademwiri/phehlwana-group-investments.git
+cd phehlwana-group-investments
 ```
 
 ### 2. Install dependencies
@@ -85,6 +85,8 @@ All commands are run from the root of the project:
 | `bun dev` | Start local dev server at `localhost:4321` |
 | `bun build` | Build production site to `./dist/` |
 | `bun preview` | Preview the production build locally |
+| `bun run test` | Run Vitest unit tests |
+| `bun run email` | Preview React Email templates (`src/emails`) |
 | `bun astro check` | TypeScript type-check all `.astro` files |
 | `bun astro add <integration>` | Add an Astro integration |
 
@@ -211,8 +213,14 @@ PUBLIC_GA4_ID=G-XXXXXXXXXX                   # Get from Google Analytics
 
 # Site
 PUBLIC_SITE_URL=https://phehlwanagroup.co.za
+
+# Cloudflare Turnstile (fail-closed server-side verification in production)
+PUBLIC_TURNSTILE_SITE_KEY=your_turnstile_site_key
+TURNSTILE_SECRET_KEY=your_turnstile_secret_key
 ```
 
+> Server-side Turnstile verification runs fail-closed in production with `remoteip` forwarding and a 5-second timeout.
+>
 > **Never commit `.env`** - it is in `.gitignore`. Only `.env.example` is committed.
 
 ---
@@ -259,7 +267,7 @@ bun preview        # preview the build at localhost:4321
 5. Add all environment variables from `.env`
 6. Point the custom domain `phehlwanagroup.co.za` to Vercel
 
-> The `@astrojs/vercel` adapter is already installed and configured. The contact page (Phase 6) uses `export const prerender = false` for SSR - Vercel handles this automatically.
+> The `@astrojs/vercel` adapter is already installed and configured. Security headers (HSTS, CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`) are configured in `vercel.json`. The contact page (Phase 6) uses `export const prerender = false` for SSR - Vercel handles this automatically.
 
 ---
 
