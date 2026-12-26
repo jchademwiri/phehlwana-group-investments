@@ -14,19 +14,21 @@ import '@fontsource-variable/jetbrains-mono/wght.css';
 interface Props {
   title: string;
   description?: string;
-  /** Absolute URL or path to an OG image (1200×630 recommended). Defaults to /img/logo.png */
+  /** Absolute URL or path to an OG image (1200×630 recommended). Defaults to /og-image.png */
   ogImage?: string;
   /** Open Graph type - 'website' for most pages, 'article' for blog posts */
   ogType?: 'website' | 'article';
   /** Override the canonical URL. Defaults to the current page URL. */
   canonicalUrl?: string;
+  /** Prevent search engines from indexing utility pages such as 404 or thank-you */
+  noindex?: boolean;
   /** Hide the site header */
   hideHeader?: boolean;
   /** Hide the site footer */
   hideFooter?: boolean;
 }
 
-const { title, description = '', ogImage, ogType = 'website', canonicalUrl, hideHeader = false, hideFooter = false } = Astro.props;
+const { title, description = '', ogImage, ogType = 'website', canonicalUrl, noindex = false, hideHeader = false, hideFooter = false } = Astro.props;
 const siteName = 'Phehlwana Group Investments';
 const fullTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
 const siteUrl = Astro.site ?? new URL('https://phehlwanagroup.co.za');
@@ -35,7 +37,7 @@ const siteUrl = Astro.site ?? new URL('https://phehlwanagroup.co.za');
 const canonical = canonicalUrl ?? new URL(Astro.url.pathname, siteUrl).href;
 
 // ── Open Graph image (must be absolute) ────────────────────────────────────────
-const defaultOgImage = new URL('/images/og-default.png', siteUrl).href;
+const defaultOgImage = new URL('/og-image.png', siteUrl).href;
 const ogImageUrl = ogImage
   ? ogImage.startsWith('http')
     ? ogImage
@@ -51,6 +53,7 @@ const organizationSchema = {
   url: siteUrl.href,
   telephone: '+27126550284',
   email: 'info@phehlwanagroup.co.za',
+  areaServed: ['Pretoria', 'Gauteng', 'South Africa'],
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Office No 06, PKN Office Park, 62 Taaifontein Street',
@@ -81,6 +84,9 @@ const websiteSchema = {
   url: siteUrl.href,
 };
 
+const serializedOrganizationSchema = JSON.stringify(organizationSchema).replace(/</g, '\\u003c');
+const serializedWebsiteSchema = JSON.stringify(websiteSchema).replace(/</g, '\\u003c');
+
 // ── GA4 Measurement ID ─────────────────────────────────────────────────────────
 const ga4Id = import.meta.env.PUBLIC_GA4_ID as string | undefined;
 ---
@@ -101,6 +107,7 @@ const ga4Id = import.meta.env.PUBLIC_GA4_ID as string | undefined;
 
     <!-- Canonical URL -->
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Open Graph -->
     <meta property="og:site_name" content={siteName} />
@@ -120,9 +127,9 @@ const ga4Id = import.meta.env.PUBLIC_GA4_ID as string | undefined;
     <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- JSON-LD: Organization schema -->
-    <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)}></script>
+    <script type="application/ld+json" set:html={serializedOrganizationSchema}></script>
     <!-- JSON-LD: WebSite schema -->
-    <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)}></script>
+    <script type="application/ld+json" set:html={serializedWebsiteSchema}></script>
 
     <!-- GA4 - only included when PUBLIC_GA4_ID environment variable is set. -->
     <!-- Actual gtag.js is only loaded once the visitor accepts the cookie-consent banner. -->
