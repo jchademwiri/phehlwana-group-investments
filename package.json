@@ -2,7 +2,7 @@
   "name": "phehlwana-group-investments",
   "description": "Corporate website for phehlwana Group Investments - construction, engineering, cleaning, plant hire and security services in Pretoria, South Africa.",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "engines": {
     "node": "24.x"
   },
