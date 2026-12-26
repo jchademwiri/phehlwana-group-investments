@@ -108,6 +108,19 @@ const trustItems = [
     title='Phehlwana Group Investments | Construction, Engineering & Plant Hire South Africa'
     description='Trusted construction, civil engineering, mechanical, cleaning, plant hire and security services nationally across South Africa. Established 2015. Call 012 655 0284.'
 >
+    <Fragment slot='head'>
+        <!-- Preload the hero image for faster LCP - imagesrcset matches the responsive
+             variants Picture.astro requests, so mobile doesn't preload the full-size image -->
+        <link
+            rel='preload'
+            href='/images/hero/carousel-2.webp'
+            imagesrcset='/images/hero/carousel-2-480w.webp 480w, /images/hero/carousel-2-960w.webp 960w, /images/hero/carousel-2-1600w.webp 1600w'
+            imagesizes='100vw'
+            as='image'
+            type='image/webp'
+            fetchpriority='high'
+        />
+    </Fragment>
 
     <!-- ── Hero ─────────────────────────────────────────────────────────────── -->
     <section class='relative overflow-hidden bg-neutral-950 text-white' aria-label='Hero'>

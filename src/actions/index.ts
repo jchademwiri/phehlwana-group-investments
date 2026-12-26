@@ -29,11 +29,68 @@ export const server = {
             message: z.string().min(20, 'Please enter at least 20 characters.'),
             // Honeypot - real users never see or fill this field. Any value means a bot.
             website: z.string().optional(),
+            // Cloudflare Turnstile response token
+            cf_turnstile_response: z.string().optional(),
         }),
-        handler: async ({ name, email, phone, service, subject, message, website }) => {
+        handler: async ({ name, email, phone, service, subject, message, website, cf_turnstile_response }, context) => {
             // Silently pretend success for bots so they don't learn to avoid the field.
             if (website) {
                 return { success: true };
+            }
+
+            const turnstileSecret = import.meta.env.TURNSTILE_SECRET_KEY;
+            if (!turnstileSecret) {
+                if (import.meta.env.PROD) {
+                    console.error('TURNSTILE_SECRET_KEY is not configured in production.');
+                    throw new ActionError({
+                        code: 'INTERNAL_SERVER_ERROR',
+                        message: 'Security verification is currently unavailable. Please call us on 012 655 0284.',
+                    });
+                }
+            } else {
+                const token = cf_turnstile_response?.trim();
+                if (!token) {
+                    throw new ActionError({
+                        code: 'BAD_REQUEST',
+                        message: 'Please complete the security verification before submitting.',
+                    });
+                }
+                const verifyBody = new URLSearchParams({
+                    secret: turnstileSecret,
+                    response: token,
+                });
+                const remoteIp =
+                    context.request.headers.get('cf-connecting-ip') ||
+                    context.request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+                    null;
+                if (remoteIp) {
+                    verifyBody.set('remoteip', remoteIp);
+                }
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                let verifyOk = false;
+                try {
+                    const verifyRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+                        method: 'POST',
+                        body: verifyBody,
+                        signal: controller.signal,
+                    });
+                    const verifyJson = (await verifyRes.json().catch(() => null)) as { success?: boolean } | null;
+                    verifyOk = verifyRes.ok && verifyJson?.success === true;
+                } catch (err) {
+                    console.error('Turnstile verification request failed:', err);
+                    verifyOk = false;
+                } finally {
+                    clearTimeout(timeoutId);
+                }
+
+                if (!verifyOk) {
+                    throw new ActionError({
+                        code: 'FORBIDDEN',
+                        message: 'Security verification failed. Please refresh and try again.',
+                    });
+                }
             }
 
             const fromEmail  = import.meta.env.FROM_EMAIL  ?? 'noreply@info.phehlwanagroup.co.za';

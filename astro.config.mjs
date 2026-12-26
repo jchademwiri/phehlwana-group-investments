@@ -12,7 +12,10 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [
     react(),
-    sitemap(),
+    sitemap({
+      filter: (page) =>
+        !page.includes('/404') && !page.includes('/thank-you'),
+    }),
   ],
   vite: {
     plugins: [tailwindcss()],
